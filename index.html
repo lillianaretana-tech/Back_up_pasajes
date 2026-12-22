@@ -1,1265 +1,200 @@
-https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2juJmdX3jJvZBAw7i16mB1xvCJ1aKuP0NsyFt63RodCAlCldoMuHkxl_Qvu9Dw5y2167r1hq6DED0/pub?gid=99332961&single=true&output=csv<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sistema de pasajes backup</title>
-  <style>
-    :root {
-      --ink: #172326;
-      --muted: #607075;
-      --line: #c8d2d5;
-      --panel: #f6f8f8;
-      --teal: #003f4a;
-      --teal-2: #075766;
-      --green: #a9d18e;
-      --paper: #ffffff;
-      --warn: #b45309;
-      --danger: #b91c1c;
-      --shadow: 0 14px 34px rgba(23, 35, 38, .12);
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      color: var(--ink);
-      background: #e9eef0;
-    }
-
-    button, input, select {
-      font: inherit;
-    }
-
-    button {
-      border: 1px solid #9fb0b5;
-      background: #fff;
-      color: var(--ink);
-      min-height: 36px;
-      border-radius: 6px;
-      padding: 0 12px;
-      cursor: pointer;
-    }
-
-    button:hover { background: #f0f5f6; }
-
-    .primary {
-      background: var(--teal);
-      border-color: var(--teal);
-      color: #fff;
-    }
-
-    .primary:hover { background: var(--teal-2); }
-
-    .danger {
-      border-color: #efb3b3;
-      color: var(--danger);
-    }
-
-    .app {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: 350px minmax(720px, 1fr);
-    }
-
-    .sidebar {
-      background: #f8faf9;
-      border-right: 1px solid var(--line);
-      padding: 18px;
-      overflow: auto;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-      background: var(--teal);
-      color: #fff;
-      font-weight: 700;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 18px;
-      letter-spacing: 0;
-    }
-
-    h2 {
-      margin: 20px 0 10px;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0;
-      color: #31454a;
-    }
-
-    label {
-      display: block;
-      margin: 10px 0 5px;
-      font-size: 12px;
-      color: #324a50;
-      font-weight: 700;
-    }
-
-    input, select {
-      width: 100%;
-      height: 36px;
-      border: 1px solid #b8c6ca;
-      border-radius: 6px;
-      padding: 0 9px;
-      background: #fff;
-      color: var(--ink);
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .stack {
-      display: grid;
-      gap: 8px;
-    }
-
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .wide { grid-column: 1 / -1; }
-
-    .note {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.4;
-      margin-top: 8px;
-    }
-
-    .main {
-      padding: 20px;
-      overflow: auto;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .toolbar-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .period-picker {
-      display: grid;
-      grid-template-columns: 116px 88px;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .sheet {
-      background: var(--paper);
-      box-shadow: var(--shadow);
-      padding: 22px;
-      width: min(1120px, 100%);
-      min-height: 680px;
-    }
-
-    .report-head {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 16px;
-      align-items: end;
-      margin-bottom: 6px;
-    }
-
-    .report-title {
-      font-size: 20px;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-
-    .period {
-      font-size: 12px;
-      margin-top: 2px;
-    }
-
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(120px, 1fr));
-      gap: 8px;
-      margin: 10px 0 12px;
-    }
-
-    .metric {
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 9px 10px;
-      background: #fbfdfd;
-    }
-
-    .metric span {
-      display: block;
-      color: var(--muted);
-      font-size: 11px;
-      margin-bottom: 3px;
-    }
-
-    .metric strong {
-      font-size: 16px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-
-    th, td {
-      border: 1px solid #3f4b4e;
-      padding: 4px 5px;
-      font-size: 11px;
-      line-height: 1.15;
-      overflow-wrap: anywhere;
-    }
-
-    th {
-      background: var(--teal);
-      color: #fff;
-      font-weight: 700;
-      text-align: left;
-    }
-
-    td.num, th.num { text-align: right; }
-    td.center, th.center { text-align: center; }
-
-    .total-row td {
-      background: var(--teal);
-      color: #fff;
-      font-weight: 700;
-      border-color: #1f454c;
-    }
-
-    .total-row td.total-label {
-      background: var(--green);
-      color: #1f3b13;
-      text-align: center;
-    }
-
-    .total-row td.total-value {
-      background: #fff;
-      color: var(--ink);
-      text-align: right;
-      font-weight: 400;
-    }
-
-    .empty {
-      border: 1px dashed #9eb0b5;
-      color: var(--muted);
-      padding: 20px;
-      text-align: center;
-      background: #fbfdfd;
-      margin-top: 14px;
-    }
-
-    .data-list {
-      max-height: 230px;
-      overflow: auto;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: #fff;
-    }
-
-    .data-item {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      padding: 8px;
-      border-bottom: 1px solid #e3e9eb;
-      font-size: 12px;
-    }
-
-    .data-item:last-child { border-bottom: 0; }
-
-    .data-item small {
-      display: block;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    @media (max-width: 960px) {
-      .app { grid-template-columns: 1fr; }
-      .sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
-      .sheet { min-width: 860px; }
-    }
-
-    @media print {
-      html, body {
-        width: 100%;
-        background: #fff;
-      }
-      .sidebar, .toolbar { display: none !important; }
-      .app {
-        display: block;
-        min-height: auto;
-        width: 100%;
-      }
-      .main {
-        padding: 0;
-        overflow: visible;
-        width: 100%;
-      }
-      .sheet {
-        width: 100% !important;
-        min-width: 0 !important;
-        max-width: none !important;
-        min-height: auto;
-        box-shadow: none;
-        padding: 0;
-      }
-      .report-head {
-        margin-bottom: 3px;
-      }
-      .summary { display: none; }
-      table {
-        width: 100% !important;
-        table-layout: fixed;
-        page-break-inside: avoid;
-      }
-      th, td {
-        font-size: 7.2px;
-        padding: 2px 3px;
-        line-height: 1.05;
-      }
-      .report-title { font-size: 12px; }
-      .period { font-size: 8px; }
-      @page { size: letter landscape; margin: 5mm; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#063f42">
+<title>LillyTech · Pasajes Backup</title>
+<style>
+:root{--navy:#063f42;--navy2:#126064;--accent:#d6eacb;--bg:#eef4f3;--paper:#fff;--ink:#18312f;--muted:#59716e;--line:#d5e3df;--green:#147451;--warn:#9c5b09;--red:#b42318;--radius:17px;--shadow:0 8px 24px #173e3210}
+*{box-sizing:border-box}html{font-size:16px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--navy);font-weight:700}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7dbeb5;outline-offset:2px}[hidden]{display:none!important}
+header{background:linear-gradient(125deg,#063438,var(--navy2));color:#fff;padding:18px max(18px,calc((100% - 1180px)/2));display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{display:flex;gap:12px;align-items:center}.brandmark{height:44px;width:44px;display:grid;place-items:center;font-weight:900;font-size:23px;background:var(--accent);color:var(--navy);border-radius:13px}.brand h1{font-size:1.2rem;margin:0}.brand small{color:#c8e8e1;font-size:.8rem}#identity{font-size:.83rem;color:#d9ece8}.header-actions{display:flex;align-items:center;gap:12px}
+main{max-width:1180px;margin:22px auto 48px;padding:0 16px}.nav{display:flex;gap:6px;padding:4px;background:#dae8e4;border-radius:13px;overflow:auto;margin-bottom:18px}.nav button{border:0;border-radius:10px;padding:11px 16px;color:var(--muted);background:transparent;font-weight:750;white-space:nowrap}.nav button.active{background:white;color:var(--navy);box-shadow:0 2px 8px #173e3212}.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.card-body{padding:22px}.card-head{padding:17px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}.card-head h2,.card-head h3{margin:0;font-size:1.08rem;color:var(--navy)}h2{margin:0 0 12px;color:var(--navy);font-size:1.32rem}h3{margin:0 0 9px;color:var(--navy)}p{margin:0 0 10px;color:var(--muted)}.login{max-width:460px;margin:42px auto}.login-caption{font-size:.88rem}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label,.field-label{font-size:.88rem;font-weight:750;color:#36534e}.field input,.field select,.field textarea{min-width:0;width:100%;padding:11px 12px;border:1.5px solid #b9cec7;border-radius:10px;background:#fff;color:var(--ink);min-height:47px}.field textarea{min-height:75px;resize:vertical}.field small{font-size:.77rem;color:var(--muted)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:43px;padding:10px 15px;border:0;border-radius:10px;font-weight:800;white-space:normal;text-align:center}.primary{background:var(--navy);color:white}.primary:hover{background:var(--navy2)}.soft{background:#e8f3f0;color:var(--navy);border:1px solid #c8e0d9}.ghost{background:white;color:var(--navy);border:1px solid var(--line)}.danger{background:#ffebe9;color:var(--red)}.white{background:#ffffff18;color:#fff;border:1px solid #ffffff4a}.sm{font-size:.81rem;min-height:35px;padding:7px 11px}.block{width:100%}.action-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.align-end{justify-content:flex-end}.layout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(330px,1fr);gap:17px}.pay-total{background:#e9f6e9;border:1px solid #c6e2c5;border-radius:13px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:750;color:var(--navy)}.pay-total strong{font-size:1.42rem}.note{font-size:.84rem;color:var(--muted);line-height:1.45}.alert{padding:12px 15px;margin-bottom:15px;border-radius:11px;background:#fff3d5;color:#805006;border:1px solid #f0d19a;font-size:.89rem}.alert.good{background:#e5f7ec;color:#145e40;border-color:#c1e3ce}.alert.error{background:#ffedeb;color:#9b251e;border-color:#f2c2bc}.msg{font-size:.85rem;min-height:18px;margin:5px 0 0}.error-text{color:var(--red)}.success-text{color:var(--green)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:16px 0}.metric{padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff}.metric span{display:block;font-size:.78rem;font-weight:700;color:var(--muted)}.metric strong{display:block;color:var(--navy);font-size:1.36rem;margin-top:3px;font-variant-numeric:tabular-nums}.metric.emph{background:var(--navy);color:white;border:0}.metric.emph span{color:#c5e4df}.metric.emph strong{color:white}.toolbar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.toolbar .field{min-width:170px;flex:1}.toolbar .field input,.toolbar .field select{width:100%}.period-note{margin:9px 0 0;font-size:.85rem}.badge{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:.75rem;font-weight:800;white-space:nowrap}.badge.pendiente{background:#fff2ce;color:#845507}.badge.aprobado{background:#e1f5e8;color:#176345}.badge.reintegrado{background:#d9ebf4;color:#1f5272}.badge.anulado,.badge.rechazado{background:#f9e4e2;color:#942b23}.badge.historico{background:#e9edef;color:#506264}.list{display:grid;gap:9px}.entry{border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;align-items:flex-start;justify-content:space-between;gap:9px}.entry strong{display:block;color:var(--navy)}.entry p{margin:4px 0;font-size:.82rem}.entry-right{text-align:right;min-width:78px}.entry-right strong{font-variant-numeric:tabular-nums}.empty{padding:30px 12px;text-align:center;color:var(--muted);font-size:.9rem}.table-wrap{overflow:auto}.data-table{border-collapse:collapse;width:100%;min-width:790px;font-size:.83rem}.data-table th{font-size:.76rem;color:var(--muted);text-align:left;background:#f2f7f6;padding:12px 10px;font-weight:800;white-space:nowrap}.data-table td{padding:11px 10px;border-top:1px solid #e7efec;vertical-align:middle}.data-table .amount{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.data-table .actions{display:flex;gap:6px;flex-wrap:wrap}.report-head{margin-top:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.mobile-entries{display:none}.row-note{font-size:.77rem;color:var(--muted);margin-top:4px}.busy{opacity:.7;pointer-events:none}.foot{text-align:center;font-size:.75rem;color:var(--muted);margin-top:21px}.footer-total{padding:13px 18px;text-align:right;border-top:1px solid var(--line);font-weight:850;color:var(--navy)}.import-review{max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:10px}.import-review .entry{border:0;border-bottom:1px solid var(--line);border-radius:0}.check{display:flex;align-items:center;gap:8px;font-size:.86rem}.check input{width:18px;height:18px;min-height:0}.toast{position:fixed;bottom:20px;right:20px;background:#103d3c;color:#fff;padding:13px 17px;border-radius:12px;z-index:30;box-shadow:0 10px 28px #0003;max-width:min(90%,420px)}dialog{border:0;border-radius:16px;padding:0;max-width:min(92vw,680px);width:100%;max-height:90vh;box-shadow:0 20px 55px #0004}dialog::backdrop{background:#10252288}.dialog-body{padding:18px;overflow:auto;max-height:80vh}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:1.05rem;margin:0}
+@media(max-width:750px){header{padding:14px 16px}.brand h1{font-size:1.03rem}.brandmark{width:38px;height:38px}.layout{grid-template-columns:1fr}.card-body{padding:16px}.metrics{grid-template-columns:1fr 1fr}.metric{padding:13px}.metric strong{font-size:1.15rem}.card-head{padding:13px 16px}.toolbar .field{min-width:135px}.desktop-table{display:none}.mobile-entries{display:grid;padding:12px}.action-row>.btn{flex:1}.form-grid{gap:12px}.header-actions{gap:8px}.login{margin-top:15px}}
+@media print{header,.nav,.toolbar,.action-row,.btn,.login,.foot,.no-print,.toast,dialog,#registerView,#historyView{display:none!important}body{background:white}main{max-width:none;margin:0;padding:0}.card,.metric{box-shadow:none;border:0}.desktop-table{display:block}.mobile-entries{display:none}.data-table{min-width:0;font-size:9pt}.data-table th,.data-table td{padding:4px;border:1px solid #bbb}.data-table .actions,.data-table .action-col{display:none}.metrics{grid-template-columns:repeat(4,1fr)}@page{size:letter landscape;margin:10mm}}
+</style>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark">₡</div>
-        <div>
-          <h1>Pasajes backup</h1>
-      <div class="note">Mes de pago con corte 22 a 22</div>
-        </div>
-      </div>
-
-      <h2>Registro</h2>
-      <form id="entryForm">
-        <label for="official">Nombre del funcionario</label>
-        <input id="official" autocomplete="name" value="Juana Diaz Carrero">
-
-        <div class="row">
-          <div>
-            <label for="date">Fecha del traslado</label>
-            <input id="date" type="date" required>
-          </div>
-          <div>
-            <label for="route">Concepto / ruta</label>
-            <input id="route" value="Ultrapark2" required>
-          </div>
-        </div>
-
-        <div class="row">
-          <div>
-            <label for="amountOut">Monto ida</label>
-            <input id="amountOut" type="number" min="0" step="0.01" value="580">
-          </div>
-          <div>
-            <label for="amountBack">Monto vuelta</label>
-            <input id="amountBack" type="number" min="0" step="0.01" value="580">
-          </div>
-        </div>
-
-        <div class="actions">
-          <button class="primary" type="submit">+ Agregar</button>
-          <button type="button" id="clearForm">Limpiar</button>
-        </div>
-      </form>
-
-      <h2>Importar</h2>
-      <label for="sheetCsvUrl">URL CSV de Google Sheets</label>
-      <input id="sheetCsvUrl" placeholder="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2juJmdX3jJvZBAw7i16mB1xvCJ1aKuP0NsyFt63RodCAlCldoMuHkxl_Qvu9Dw5y2167r1hq6DED0/pub?gid=99332961&single=true&output=csv">
-      <div class="actions">
-        <button type="button" id="importSheet" class="primary">Actualizar desde Sheet</button>
-        <button type="button" id="saveSheetUrl">Guardar URL</button>
-        <button type="button" id="useDefaultSheetUrl" class="wide">Usar URL publicada actual</button>
-      </div>
-      <div class="note" id="importStatus">Listo para actualizar desde Google Sheets.</div>
-      <div class="note">Para uso directo, la hoja debe estar publicada o compartida de forma que el enlace CSV pueda leerse.</div>
-
-      <label for="csvFile">Archivo CSV</label>
-      <input id="csvFile" type="file" accept=".csv,text/csv">
-      <div class="note">CSV esperado: nombre, fecha, monto ida, monto vuelta, ruta. Tambien acepta encabezados parecidos.</div>
-
-      <h2>Datos</h2>
-      <div class="actions">
-        <button type="button" id="loadSample">Cargar ejemplo</button>
-        <button type="button" id="clearData" class="danger">Borrar datos</button>
-      </div>
-      <div class="note" id="recordCount">0 registros guardados</div>
-      <div class="data-list" id="dataList"></div>
-    </aside>
-
-    <main class="main">
-      <div class="toolbar">
-        <div class="toolbar-group period-picker" title="Mes en el que se registra el gasto y se realiza el pago">
-          <select id="periodMonth"></select>
-          <input id="periodYear" type="number" min="2020" max="2100">
-        </div>
-        <div class="toolbar-group">
-          <button type="button" id="prevPeriod">‹ Mes</button>
-          <button type="button" id="nextPeriod">Mes ›</button>
-          <button class="primary" type="button" id="exportExcel">Exportar Excel</button>
-          <button class="primary" type="button" id="exportPdf">Generar PDF</button>
-        </div>
-      </div>
-
-      <section class="sheet" id="reportSheet">
-        <div class="report-head">
-          <div>
-            <div class="report-title">Reporte mensual de transporte</div>
-            <div class="period" id="periodLabel">Periodo:</div>
-          </div>
-        </div>
-
-        <div class="summary">
-          <div class="metric"><span>Funcionario principal</span><strong id="mainOfficial">-</strong></div>
-          <div class="metric"><span>Registros</span><strong id="metricRows">0</strong></div>
-          <div class="metric"><span>Total a pagar</span><strong id="metricTotal">₡0</strong></div>
-        </div>
-
-        <div id="reportContainer"></div>
-      </section>
-    </main>
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'pasajesBackup.records.v1';
-    const SHEET_URL_KEY = 'pasajesBackup.sheetUrl.v1';
-    const DEFAULT_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2juJmdX3jJvZBAw7i16mB1xvCJ1aKuP0NsyFt63RodCAlCldoMuHkxl_Qvu9Dw5y2167r1hq6DED0/pub?gid=99332961&single=true&output=csv';
-    const MONTHS = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    const MONTHS_ES = [
-      'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-      'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
-    ];
-    const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-    const state = {
-      records: loadRecords(),
-      paymentMonth: getDefaultPaymentMonth()
-    };
-
-    const els = {
-      form: document.getElementById('entryForm'),
-      official: document.getElementById('official'),
-      date: document.getElementById('date'),
-      route: document.getElementById('route'),
-      amountOut: document.getElementById('amountOut'),
-      amountBack: document.getElementById('amountBack'),
-      clearForm: document.getElementById('clearForm'),
-      csvFile: document.getElementById('csvFile'),
-      sheetCsvUrl: document.getElementById('sheetCsvUrl'),
-      importSheet: document.getElementById('importSheet'),
-      saveSheetUrl: document.getElementById('saveSheetUrl'),
-      useDefaultSheetUrl: document.getElementById('useDefaultSheetUrl'),
-      importStatus: document.getElementById('importStatus'),
-      loadSample: document.getElementById('loadSample'),
-      clearData: document.getElementById('clearData'),
-      recordCount: document.getElementById('recordCount'),
-      dataList: document.getElementById('dataList'),
-      periodMonth: document.getElementById('periodMonth'),
-      periodYear: document.getElementById('periodYear'),
-      prevPeriod: document.getElementById('prevPeriod'),
-      nextPeriod: document.getElementById('nextPeriod'),
-      exportExcel: document.getElementById('exportExcel'),
-      exportPdf: document.getElementById('exportPdf'),
-      periodLabel: document.getElementById('periodLabel'),
-      mainOfficial: document.getElementById('mainOfficial'),
-      metricRows: document.getElementById('metricRows'),
-      metricTotal: document.getElementById('metricTotal'),
-      reportContainer: document.getElementById('reportContainer')
-    };
-
-    initialize();
-
-    function initialize() {
-      els.date.value = toInputDate(new Date());
-      els.sheetCsvUrl.value = localStorage.getItem(SHEET_URL_KEY) || DEFAULT_SHEET_CSV_URL;
-      MONTHS.forEach((month, index) => {
-        const option = document.createElement('option');
-        option.value = String(index);
-        option.textContent = month;
-        els.periodMonth.appendChild(option);
-      });
-      syncPeriodControls();
-      bindEvents();
-      render();
-    }
-
-    function bindEvents() {
-      els.form.addEventListener('submit', event => {
-        event.preventDefault();
-        addRecord({
-          official: els.official.value,
-          date: els.date.value,
-          amountOut: Number(els.amountOut.value || 0),
-          amountBack: Number(els.amountBack.value || 0),
-          route: els.route.value
-        });
-        els.date.value = toInputDate(addDays(new Date(els.date.value + 'T00:00:00'), 1));
-      });
-
-      els.clearForm.addEventListener('click', () => {
-        els.date.value = toInputDate(new Date());
-        els.amountOut.value = 580;
-        els.amountBack.value = 580;
-        els.route.value = 'Ultrapark2';
-      });
-
-      els.csvFile.addEventListener('change', importCsv);
-      els.importSheet.addEventListener('click', importGoogleSheetCsv);
-      els.saveSheetUrl.addEventListener('click', saveSheetUrl);
-      els.useDefaultSheetUrl.addEventListener('click', useDefaultSheetUrl);
-      els.loadSample.addEventListener('click', loadSampleData);
-      els.clearData.addEventListener('click', clearAllData);
-      els.prevPeriod.addEventListener('click', () => movePeriod(-1));
-      els.nextPeriod.addEventListener('click', () => movePeriod(1));
-      els.periodMonth.addEventListener('change', updatePeriodFromControls);
-      els.periodYear.addEventListener('change', updatePeriodFromControls);
-      els.exportExcel.addEventListener('click', exportExcel);
-      els.exportPdf.addEventListener('click', () => window.print());
-    }
-
-    function addRecord(record) {
-      if (!record.official || !record.date || !record.route) return;
-      state.records.push({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-        official: record.official.trim(),
-        date: record.date,
-        amountOut: Number(record.amountOut || 0),
-        amountBack: Number(record.amountBack || 0),
-        route: record.route.trim()
-      });
-      saveRecords();
-      render();
-    }
-
-    function render() {
-      const reportRows = getReportRows();
-      const total = reportRows.reduce((sum, row) => sum + row.subtotal, 0);
-      const mainOfficial = getMostCommon(reportRows.map(row => row.official));
-
-      els.periodLabel.textContent = `Periodo: ${MONTHS[state.paymentMonth.getMonth()]} ${state.paymentMonth.getFullYear()}`;
-      els.mainOfficial.textContent = mainOfficial || '-';
-      els.metricRows.textContent = String(reportRows.length);
-      els.metricTotal.textContent = formatCurrency(total);
-
-      renderReportTable(reportRows, total);
-      renderDataList();
-      els.recordCount.textContent = `${state.records.length} registros guardados`;
-    }
-
-    function renderReportTable(rows, total) {
-      if (!rows.length) {
-        els.reportContainer.innerHTML = '<div class="empty">No hay traslados registrados para este periodo.</div>';
-        return;
-      }
-
-      const colSpan = 6;
-      const firstReportDate = rows[0].dateObj;
-      const lastReportDate = rows[rows.length - 1].dateObj;
-      const totalText = `Total general de ${formatLongDate(firstReportDate)} al ${formatLongDate(lastReportDate)}`;
-
-      const body = rows.map(row => `
-        <tr>
-          <td>${escapeHtml(row.official)}</td>
-          <td>${row.dayName}</td>
-          <td class="center">${formatShortDate(row.dateObj)}</td>
-          <td class="num">${formatCurrency(row.amountOut)}</td>
-          <td class="num">${formatCurrency(row.amountBack)}</td>
-          <td>${escapeHtml(row.route)}</td>
-          <td class="center">${row.week}</td>
-          <td class="num">${formatCurrency(row.subtotal)}</td>
-        </tr>
-      `).join('');
-
-      els.reportContainer.innerHTML = `
-        <table id="reportTable">
-          <colgroup>
-            <col style="width: 24%">
-            <col style="width: 10%">
-            <col style="width: 13%">
-            <col style="width: 12%">
-            <col style="width: 12%">
-            <col style="width: 14%">
-            <col style="width: 8%">
-            <col style="width: 11%">
-          </colgroup>
-          <thead>
-            <tr>
-              <th>Nombre del funcionario</th>
-              <th>Dia</th>
-              <th>Fecha del traslado</th>
-              <th class="num">Monto (ida)</th>
-              <th class="num">Monto (vuelta)</th>
-              <th>Concepto (Ruta traslado)</th>
-              <th class="center">Semana</th>
-              <th class="num">Subtotal</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${body}
-            <tr class="total-row">
-              <td colspan="${colSpan}">${totalText}</td>
-              <td class="total-label">Total</td>
-              <td class="total-value">${formatCurrency(total)}</td>
-            </tr>
-          </tbody>
-        </table>
-      `;
-    }
-
-    function renderDataList() {
-      const recent = [...state.records].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 80);
-      if (!recent.length) {
-        els.dataList.innerHTML = '<div class="data-item"><div>No hay registros todavia.</div></div>';
-        return;
-      }
-
-      els.dataList.innerHTML = recent.map(record => `
-        <div class="data-item">
-          <div>
-            <strong>${escapeHtml(record.official)}</strong>
-            <small>${record.date} · ${escapeHtml(record.route)} · ${formatCurrency(record.amountOut + record.amountBack)}</small>
-          </div>
-          <button type="button" data-delete="${record.id}" title="Eliminar registro">×</button>
-        </div>
-      `).join('');
-
-      els.dataList.querySelectorAll('[data-delete]').forEach(button => {
-        button.addEventListener('click', () => {
-          state.records = state.records.filter(record => record.id !== button.dataset.delete);
-          saveRecords();
-          render();
-        });
-      });
-    }
-
-    function getReportRows() {
-      const period = getPeriodRange();
-      return state.records
-        .map(record => ({ ...record, dateObj: new Date(record.date + 'T00:00:00') }))
-        .filter(record => record.dateObj >= period.start && record.dateObj <= period.end)
-        .sort((a, b) => a.dateObj - b.dateObj || a.official.localeCompare(b.official))
-        .map(record => ({
-          ...record,
-          dayName: DAYS[record.dateObj.getDay()],
-          week: getWeekNumber(record.dateObj),
-          subtotal: Number(record.amountOut || 0) + Number(record.amountBack || 0)
-        }));
-    }
-
-    function getPeriodRange() {
-      return {
-        start: new Date(state.paymentMonth.getFullYear(), state.paymentMonth.getMonth() - 2, 22),
-        end: new Date(state.paymentMonth.getFullYear(), state.paymentMonth.getMonth() - 1, 22)
-      };
-    }
-
-    function getDefaultPaymentMonth() {
-      const today = new Date();
-      return new Date(today.getFullYear(), today.getMonth(), 1);
-    }
-
-    function syncPeriodControls() {
-      els.periodMonth.value = String(state.paymentMonth.getMonth());
-      els.periodYear.value = String(state.paymentMonth.getFullYear());
-    }
-
-    function updatePeriodFromControls() {
-      state.paymentMonth = new Date(Number(els.periodYear.value), Number(els.periodMonth.value), 1);
-      render();
-    }
-
-    function movePeriod(direction) {
-      state.paymentMonth = addMonths(state.paymentMonth, direction);
-      syncPeriodControls();
-      render();
-    }
-
-    function importCsv(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        importCsvText(String(reader.result || ''));
-        els.csvFile.value = '';
-      };
-      reader.readAsText(file, 'utf-8');
-    }
-
-    async function importGoogleSheetCsv() {
-      const url = toGoogleCsvUrl(els.sheetCsvUrl.value.trim());
-      if (!url) {
-        alert('El campo de URL esta vacio. Pega la URL publicada de Google Sheets o usa la que viene precargada.');
-        return;
-      }
-
-      try {
-        els.importSheet.disabled = true;
-        els.importSheet.textContent = 'Actualizando...';
-        setImportStatus('Leyendo datos desde Google Sheets...');
-        const count = isGoogleSheetsUrl(url)
-          ? await importGoogleSheetWithFallback(url)
-          : await importCsvFromFetch(url);
-        els.sheetCsvUrl.value = url;
-        localStorage.setItem(SHEET_URL_KEY, url);
-        setImportStatus(`Actualizado correctamente: ${count} registros importados.`);
-        alert(`Datos actualizados desde Google Sheets: ${count} registros importados.`);
-      } catch (error) {
-        setImportStatus(`No se pudo actualizar: ${error.message || 'error de lectura'}`);
-        alert('No se pudo leer la hoja desde esta pagina. Si estas abriendo el HTML como archivo local, usa el boton de archivo CSV o publica el HTML en una pagina web.');
-      } finally {
-        els.importSheet.disabled = false;
-        els.importSheet.textContent = 'Actualizar desde Sheet';
-      }
-    }
-
-    async function importCsvFromFetch(url) {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const text = await response.text();
-      return importCsvText(text, true);
-    }
-
-    async function importGoogleSheetWithFallback(url) {
-      try {
-        setImportStatus('Leyendo Google Sheets por conexion directa...');
-        return await importGoogleSheetGviz(url);
-      } catch (gvizError) {
-        setImportStatus('Conexion directa no disponible; leyendo CSV publicado...');
-        return await importCsvFromFetch(url);
-      }
-    }
-
-    async function importGoogleSheetGviz(url) {
-      const response = await loadGoogleVisualizationData(url);
-      const table = response && response.table;
-      if (!table || !Array.isArray(table.cols) || !Array.isArray(table.rows)) {
-        throw new Error('Respuesta de Google Sheets invalida.');
-      }
-
-      const headers = table.cols.map((column, index) => column.label || column.id || `Columna ${index + 1}`);
-      const rows = table.rows.map(row => {
-        const cells = row.c || [];
-        return headers.map((_, index) => {
-          const cell = cells[index];
-          if (!cell) return '';
-          return cell.f !== undefined ? cell.f : cell.v;
-        });
-      });
-
-      return importRows(headers, rows, true);
-    }
-
-    function loadGoogleVisualizationData(url) {
-      return new Promise((resolve, reject) => {
-        const gvizUrl = toGoogleGvizUrl(url);
-        if (!gvizUrl) {
-          reject(new Error('No se pudo convertir la URL a Google Visualization.'));
-          return;
-        }
-
-        const callbackName = `__pasajesSheet_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
-        const previousGoogle = window.google;
-        const cleanup = script => {
-          delete window[callbackName];
-          if (previousGoogle === undefined) {
-            delete window.google;
-          } else {
-            window.google = previousGoogle;
-          }
-          if (script && script.parentNode) script.parentNode.removeChild(script);
-        };
-
-        window[callbackName] = data => {
-          cleanup(script);
-          resolve(data);
-        };
-
-        window.google = window.google || {};
-        window.google.visualization = window.google.visualization || {};
-        window.google.visualization.Query = window.google.visualization.Query || {};
-        window.google.visualization.Query.setResponse = data => {
-          cleanup(script);
-          resolve(data);
-        };
-
-        const script = document.createElement('script');
-        script.src = `${gvizUrl}&tqx=${encodeURIComponent(`out:json;responseHandler:${callbackName}`)}`;
-        script.onerror = () => {
-          cleanup(script);
-          reject(new Error('No se pudo cargar Google Sheets.'));
-        };
-        document.head.appendChild(script);
-      });
-    }
-
-    function saveSheetUrl() {
-      const url = toGoogleCsvUrl(els.sheetCsvUrl.value.trim());
-      els.sheetCsvUrl.value = url;
-      localStorage.setItem(SHEET_URL_KEY, url);
-      setImportStatus('URL guardada en este navegador.');
-      alert('URL guardada en este navegador.');
-    }
-
-    function useDefaultSheetUrl() {
-      els.sheetCsvUrl.value = DEFAULT_SHEET_CSV_URL;
-      localStorage.setItem(SHEET_URL_KEY, DEFAULT_SHEET_CSV_URL);
-      setImportStatus('URL publicada actual cargada.');
-    }
-
-    function setImportStatus(message) {
-      if (els.importStatus) els.importStatus.textContent = message;
-    }
-
-    function importCsvText(text, replaceExisting = false) {
-      const rows = parseCsv(text);
-      if (rows.length < 2) return 0;
-
-      return importRows(rows[0], rows.slice(1), replaceExisting);
-    }
-
-    function importRows(headerRow, dataRows, replaceExisting = false) {
-      const headers = headerRow.map(normalize);
-      const imported = dataRows.map(row => mapCsvRow(headers, row)).filter(Boolean);
-      state.records = replaceExisting ? imported : mergeRecords(state.records, imported);
-      saveRecords();
-      render();
-      return imported.length;
-    }
-
-    function mergeRecords(current, incoming) {
-      const seen = new Set(current.map(record => recordKey(record)));
-      const merged = [...current];
-      incoming.forEach(record => {
-        const key = recordKey(record);
-        if (!seen.has(key)) {
-          seen.add(key);
-          merged.push(record);
-        }
-      });
-      return merged;
-    }
-
-    function recordKey(record) {
-      return [
-        normalize(record.official),
-        record.date,
-        normalize(record.route),
-        Number(record.amountOut || 0),
-        Number(record.amountBack || 0)
-      ].join('|');
-    }
-
-    function toGoogleCsvUrl(input) {
-      if (!input) return '';
-      if (!input.includes('docs.google.com/spreadsheets')) return input;
-      if (input.includes('/pub') && input.includes('output=csv')) return input;
-
-      const idMatch = input.match(/\/spreadsheets\/d\/([^/]+)/);
-      if (!idMatch) return input;
-
-      const gidMatch = input.match(/[?&#]gid=(\d+)/);
-      const gid = gidMatch ? gidMatch[1] : '0';
-      return `https://docs.google.com/spreadsheets/d/${idMatch[1]}/export?format=csv&gid=${gid}`;
-    }
-
-    function toGoogleGvizUrl(input) {
-      if (!isGoogleSheetsUrl(input)) return '';
-
-      const publishedMatch = input.match(/\/spreadsheets\/d\/e\/([^/]+)/);
-      const normalMatch = input.match(/\/spreadsheets\/d\/([^/]+)/);
-      const gidMatch = input.match(/[?&#]gid=(\d+)/);
-      const gid = gidMatch ? gidMatch[1] : '0';
-
-      if (publishedMatch) {
-        return `https://docs.google.com/spreadsheets/d/e/${publishedMatch[1]}/gviz/tq?gid=${gid}`;
-      }
-
-      if (normalMatch) {
-        return `https://docs.google.com/spreadsheets/d/${normalMatch[1]}/gviz/tq?gid=${gid}`;
-      }
-
-      return '';
-    }
-
-    function isGoogleSheetsUrl(input) {
-      return String(input || '').includes('docs.google.com/spreadsheets');
-    }
-
-    function mapCsvRow(headers, row) {
-      const get = aliases => {
-        const index = findHeaderIndex(headers, aliases);
-        if (index !== -1) return row[index] || '';
-        return '';
-      };
-
-      const date = parseDateInput(get(['fecha', 'fecha del traslado', 'dia', 'día', 'timestamp', 'marca temporal']));
-      const amountOut = parseAmount(get(['monto ida', 'ida', 'monto (ida)', 'monto ida colones', 'monto']));
-      const amountBack = parseAmount(get(['monto vuelta', 'vuelta', 'monto (vuelta)', 'monto vuelta colones']));
-      const route = get(['ruta', 'concepto', 'concepto ruta', 'concepto (ruta)', 'concepto (ruta traslado)', 'trayecto', 'destino']) || 'Ruta';
-      const official = get(['nombre', 'nombre del funcionario', 'funcionario', 'persona']) || 'Funcionario';
-
-      if (!date) return null;
-      return {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-        official,
-        date,
-        amountOut,
-        amountBack,
-        route
-      };
-    }
-
-    function findHeaderIndex(headers, aliases) {
-      const exactAliases = aliases.map(normalize);
-      const compactAliases = aliases.map(compactHeader);
-
-      for (const alias of exactAliases) {
-        const index = headers.indexOf(alias);
-        if (index !== -1) return index;
-      }
-
-      const compactHeaders = headers.map(compactHeader);
-      for (const alias of compactAliases) {
-        const index = compactHeaders.indexOf(alias);
-        if (index !== -1) return index;
-      }
-
-      for (const alias of compactAliases) {
-        const index = compactHeaders.findIndex(header => header.includes(alias) || alias.includes(header));
-        if (index !== -1) return index;
-      }
-
-      return -1;
-    }
-
-    function parseCsv(text) {
-      const rows = [];
-      let row = [];
-      let value = '';
-      let quoted = false;
-
-      for (let i = 0; i < text.length; i += 1) {
-        const char = text[i];
-        const next = text[i + 1];
-        if (char === '"' && quoted && next === '"') {
-          value += '"';
-          i += 1;
-        } else if (char === '"') {
-          quoted = !quoted;
-        } else if (char === ',' && !quoted) {
-          row.push(value.trim());
-          value = '';
-        } else if ((char === '\n' || char === '\r') && !quoted) {
-          if (char === '\r' && next === '\n') i += 1;
-          row.push(value.trim());
-          if (row.some(cell => cell !== '')) rows.push(row);
-          row = [];
-          value = '';
-        } else {
-          value += char;
-        }
-      }
-
-      row.push(value.trim());
-      if (row.some(cell => cell !== '')) rows.push(row);
-      return rows;
-    }
-
-    function exportExcel() {
-      const filename = `reporte_transporte_${MONTHS[state.paymentMonth.getMonth()]}_${state.paymentMonth.getFullYear()}.xls`;
-      const rows = getReportRows();
-      const total = rows.reduce((sum, row) => sum + row.subtotal, 0);
-      const html = buildExcelHtml(rows, total);
-      downloadBlob(filename, 'application/vnd.ms-excel;charset=utf-8', html);
-    }
-
-    function buildExcelHtml(rows, total) {
-      const titleStyle = 'font-weight:bold;font-size:14pt;text-transform:uppercase;';
-      const periodStyle = 'font-size:9pt;';
-      const headerStyle = 'background:#003f4a;color:#ffffff;font-weight:bold;border:1px solid #3f4b4e;font-size:8pt;';
-      const cellStyle = 'border:1px solid #3f4b4e;font-size:8pt;vertical-align:middle;';
-      const numStyle = `${cellStyle}text-align:right;mso-number-format:"\\\\20A1#,##0";`;
-      const centerStyle = `${cellStyle}text-align:center;`;
-      const totalDarkStyle = 'background:#003f4a;color:#ffffff;font-weight:bold;border:1px solid #3f4b4e;font-size:8pt;text-align:center;';
-      const totalLabelStyle = 'background:#a9d18e;color:#1f3b13;font-weight:bold;border:1px solid #3f4b4e;font-size:8pt;text-align:center;';
-      const totalValueStyle = 'border:1px solid #3f4b4e;font-size:8pt;text-align:right;mso-number-format:"\\\\20A1#,##0";';
-      const firstReportDate = rows[0]?.dateObj;
-      const lastReportDate = rows[rows.length - 1]?.dateObj;
-      const totalText = firstReportDate && lastReportDate
-        ? `Total general de ${formatLongDate(firstReportDate)} al ${formatLongDate(lastReportDate)}`
-        : 'Total general';
-
-      const bodyRows = rows.map(row => `
-        <tr>
-          <td style="${cellStyle}">${escapeHtml(row.official)}</td>
-          <td style="${cellStyle}">${row.dayName}</td>
-          <td style="${centerStyle}">${formatShortDate(row.dateObj)}</td>
-          <td style="${numStyle}">${row.amountOut}</td>
-          <td style="${numStyle}">${row.amountBack}</td>
-          <td style="${cellStyle}">${escapeHtml(row.route)}</td>
-          <td style="${centerStyle}">${row.week}</td>
-          <td style="${numStyle}">${row.subtotal}</td>
-        </tr>
-      `).join('');
-
-      return `
-        <html>
-          <head>
-            <meta charset="utf-8">
-            <!--[if gte mso 9]>
-            <xml>
-              <x:ExcelWorkbook xmlns:x="urn:schemas-microsoft-com:office:excel">
-                <x:ExcelWorksheets>
-                  <x:ExcelWorksheet>
-                    <x:Name>Reporte transporte</x:Name>
-                    <x:WorksheetOptions>
-                      <x:Print>
-                        <x:ValidPrinterInfo/>
-                        <x:HorizontalResolution>600</x:HorizontalResolution>
-                        <x:VerticalResolution>600</x:VerticalResolution>
-                      </x:Print>
-                      <x:FitToPage/>
-                      <x:Landscape/>
-                    </x:WorksheetOptions>
-                  </x:ExcelWorksheet>
-                </x:ExcelWorksheets>
-              </x:ExcelWorkbook>
-            </xml>
-            <![endif]-->
-          </head>
-          <body>
-            <table style="border-collapse:collapse;table-layout:fixed;width:980px;">
-              <col style="width:220px">
-              <col style="width:90px">
-              <col style="width:120px">
-              <col style="width:105px">
-              <col style="width:110px">
-              <col style="width:145px">
-              <col style="width:80px">
-              <col style="width:110px">
-              <tr><td colspan="8" style="${titleStyle}">REPORTE MENSUAL DE TRANSPORTE</td></tr>
-              <tr><td colspan="8" style="${periodStyle}">Periodo: ${MONTHS[state.paymentMonth.getMonth()]} ${state.paymentMonth.getFullYear()}</td></tr>
-              <tr>
-                <th style="${headerStyle}">Nombre del funcionario</th>
-                <th style="${headerStyle}">Dia</th>
-                <th style="${headerStyle}">Fecha del traslado</th>
-                <th style="${headerStyle}">Monto (ida)</th>
-                <th style="${headerStyle}">Monto (vuelta)</th>
-                <th style="${headerStyle}">Concepto (Ruta traslado)</th>
-                <th style="${headerStyle}">Semana</th>
-                <th style="${headerStyle}">Subtotal</th>
-              </tr>
-              ${bodyRows}
-              <tr>
-                <td colspan="6" style="${totalDarkStyle}">${totalText}</td>
-                <td style="${totalLabelStyle}">Total</td>
-                <td style="${totalValueStyle}">${total}</td>
-              </tr>
-            </table>
-          </body>
-        </html>
-      `;
-    }
-
-    function loadSampleData() {
-      const sample = [
-        ['2026-04-24', 'Friday'], ['2026-04-25', 'Saturday'], ['2026-04-27', 'Monday'],
-        ['2026-04-28', 'Tuesday'], ['2026-04-29', 'Wednesday'], ['2026-04-30', 'Thursday'],
-        ['2026-05-01', 'Friday'],
-        ['2026-05-04', 'Monday'], ['2026-05-05', 'Tuesday'], ['2026-05-06', 'Wednesday'],
-        ['2026-05-07', 'Thursday'], ['2026-05-11', 'Monday'], ['2026-05-12', 'Tuesday'],
-        ['2026-05-13', 'Wednesday'], ['2026-05-14', 'Thursday'], ['2026-05-15', 'Friday'],
-        ['2026-05-18', 'Monday'], ['2026-05-19', 'Tuesday'], ['2026-05-20', 'Wednesday'],
-        ['2026-05-21', 'Thursday'], ['2026-05-22', 'Friday']
-      ];
-      state.records = sample.map(([date]) => ({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-        official: 'Juana Diaz Carrero',
-        date,
-        amountOut: 580,
-        amountBack: 580,
-        route: 'Ultrapark2'
-      }));
-      state.paymentMonth = new Date(2026, 5, 1);
-      syncPeriodControls();
-      saveRecords();
-      render();
-    }
-
-    function clearAllData() {
-      if (!confirm('Esto borra los registros guardados en este navegador.')) return;
-      state.records = [];
-      saveRecords();
-      render();
-    }
-
-    function loadRecords() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      } catch {
-        return [];
-      }
-    }
-
-    function saveRecords() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
-    }
-
-    function downloadBlob(filename, type, content) {
-      const blob = new Blob([content], { type });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    function parseDateInput(value) {
-      if (!value) return '';
-      const trimmed = String(value).trim();
-      const iso = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-      if (iso) return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
-      const monthName = trimmed.match(/^(\d{1,2})[-\s/]([A-Za-zÁÉÍÓÚáéíóúñÑ.]{3,})[-\s/](\d{2,4})/);
-      if (monthName) {
-        const month = parseMonthName(monthName[2]);
-        if (month !== -1) {
-          const year = monthName[3].length === 2 ? `20${monthName[3]}` : monthName[3];
-          return `${year}-${String(month + 1).padStart(2, '0')}-${monthName[1].padStart(2, '0')}`;
-        }
-      }
-      const local = trimmed.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
-      if (!local) return '';
-      const year = local[3].length === 2 ? `20${local[3]}` : local[3];
-      return `${year}-${local[2].padStart(2, '0')}-${local[1].padStart(2, '0')}`;
-    }
-
-    function parseAmount(value) {
-      if (typeof value === 'number') return value;
-      let clean = String(value || '').replace(/[^\d,.-]/g, '');
-      if (clean.includes(',') && !clean.includes('.')) clean = clean.replace(',', '.');
-      clean = clean.replace(/,/g, '');
-      const number = Number(clean);
-      return Number.isFinite(number) ? number : 0;
-    }
-
-    function getWeekNumber(date) {
-      const temp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-      const dayNum = temp.getUTCDay() || 7;
-      temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
-      const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
-      return Math.ceil((((temp - yearStart) / 86400000) + 1) / 7);
-    }
-
-    function getMostCommon(values) {
-      const counts = new Map();
-      values.filter(Boolean).forEach(value => counts.set(value, (counts.get(value) || 0) + 1));
-      return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
-    }
-
-    function addDays(date, days) {
-      const copy = new Date(date);
-      copy.setDate(copy.getDate() + days);
-      return copy;
-    }
-
-    function addMonths(date, months) {
-      return new Date(date.getFullYear(), date.getMonth() + months, date.getDate());
-    }
-
-    function toInputDate(date) {
-      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    }
-
-    function formatCurrency(value) {
-      return `₡${Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-    }
-
-    function formatShortDate(date) {
-      return `${date.getDate()}-${MONTHS[date.getMonth()].slice(0, 3)}-${date.getFullYear()}`;
-    }
-
-    function formatLongDate(date) {
-      return `${date.getDate()} de ${MONTHS_ES[date.getMonth()]} del ${date.getFullYear()}`;
-    }
-
-    function normalize(value) {
-      return String(value || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    }
-
-    function compactHeader(value) {
-      return normalize(value).replace(/[^a-z0-9]/g, '');
-    }
-
-    function parseMonthName(value) {
-      const month = compactHeader(value).slice(0, 3);
-      const months = {
-        jan: 0, ene: 0,
-        feb: 1,
-        mar: 2,
-        apr: 3, abr: 3,
-        may: 4,
-        jun: 5,
-        jul: 6,
-        aug: 7, ago: 7,
-        sep: 8,
-        oct: 9,
-        nov: 10,
-        dec: 11, dic: 11
-      };
-      return months[month] ?? -1;
-    }
-
-    function escapeHtml(value) {
-      return String(value || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-  </script>
+<header>
+ <div class="brand"><div class="brandmark" aria-hidden="true">₡</div><div><h1>Pasajes · Backup</h1><small>LillyTech | Control de transporte</small></div></div>
+ <div class="header-actions"><span id="identity"></span><button id="logoutBtn" class="btn white sm" hidden>Cerrar sesión</button></div>
+</header>
+<main>
+ <section id="loginView" class="card login"><div class="card-body"><h2>Ingresar a Pasajes</h2><p class="login-caption">Registra los traslados o revisa el reintegro del período con tu cuenta autorizada.</p>
+ <form id="loginForm" class="form-grid"><div class="field full"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" required></div><div class="field full"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required></div><p class="msg field full" id="loginMessage" role="status"></p><button id="loginBtn" class="btn primary block" style="grid-column:1/-1" type="submit">Iniciar sesión</button></form>
+ <button id="otpBtn" class="btn soft block" style="margin-top:9px">Solicitar acceso por correo</button><button id="signupBtn" class="btn ghost block" style="margin-top:8px" type="button">Crear cuenta con contraseña</button><div id="otpPanel" hidden class="form-grid" style="margin-top:12px"><div class="field full"><label for="otpCode">Código del correo</label><input id="otpCode" type="text" inputmode="numeric" maxlength="10" autocomplete="one-time-code"></div><button id="verifyOtp" class="btn primary block" style="grid-column:1/-1" type="button">Verificar código</button><p class="note field full">Si el correo incluye un enlace en lugar de código, ábrelo y vuelve a esta página. No compartas el código ni la contraseña.</p></div>
+ </div></section>
+ <section id="appView" hidden>
+ <div class="nav no-print"><button data-tab="registerView">Registrar pasaje</button><button data-tab="historyView">Mis registros</button><button data-tab="reportView" id="reportTab" hidden>Revisión y reintegro</button></div>
+ <div id="syncAlert" class="alert error" hidden></div>
+ <section id="registerView" hidden>
+ <div class="layout">
+ <article class="card"><div class="card-head"><h2 id="formTitle">Registrar traslado</h2></div><div class="card-body">
+ <form id="tripForm" class="form-grid">
+ <div id="employeeField" class="field full" hidden><label for="employee">Funcionario</label><select id="employee"></select></div>
+ <div class="field full"><label for="tripDate">Fecha del traslado</label><input id="tripDate" type="date" required><small id="dayHint"></small></div>
+ <div class="field full"><label for="route">Proyecto / ruta</label><input id="route" list="routeList" maxlength="100" required autocomplete="off" placeholder="Selecciona o escribe el destino"><datalist id="routeList"></datalist></div>
+ <div class="field"><label for="out">Monto ida (₡)</label><input id="out" type="number" min="0" step="0.01" max="1000000" inputmode="decimal" required placeholder="0"></div>
+ <div class="field"><label for="back">Monto vuelta (₡)</label><input id="back" type="number" min="0" step="0.01" max="1000000" inputmode="decimal" required placeholder="0"></div>
+ <div class="field full"><div class="check"><input id="sameFare" type="checkbox"><label for="sameFare">La vuelta cuesta lo mismo que la ida</label></div></div>
+ <div class="field full"><label for="notes">Nota opcional</label><textarea id="notes" maxlength="250" placeholder="Detalle adicional (si aplica)"></textarea></div>
+ <div class="pay-total field full"><span>Total del traslado</span><strong id="formTotal">₡0</strong></div>
+ <p id="formMessage" class="msg field full" role="status"></p>
+ <div class="action-row field full" style="display:flex;margin-top:0"><button class="btn ghost" type="button" id="lastFare">Usar último pasaje</button><button class="btn ghost" type="button" id="cancelEdit" hidden>Cancelar edición</button><button class="btn primary" id="saveTrip" type="submit" style="flex:1">Guardar pasaje</button></div>
+ </form></div></article>
+ <article class="card"><div class="card-head"><h2>Últimos traslados</h2><button class="btn soft sm" data-tab="historyView">Ver todos</button></div><div class="card-body"><div id="recentList" class="list"></div></div></article>
+ </div>
+ </section>
+ <section id="historyView" hidden><article class="card"><div class="card-head"><h2>Mis registros</h2><button class="btn soft sm" id="refreshHistory">Actualizar</button></div><div class="card-body"><div class="toolbar"><div class="field"><label for="historyMonth">Mes del traslado</label><input id="historyMonth" type="month"></div><div class="field"><label for="historyState">Estado</label><select id="historyState"><option value="all">Todos</option><option value="pendiente">Pendientes</option><option value="aprobado">Aprobados</option><option value="reintegrado">Reintegrados</option><option value="historico">Históricos</option><option value="anulado">Anulados</option></select></div></div><div id="historyTotal" class="pay-total" style="margin:15px 0"></div><div id="historyList" class="list"></div></div></article></section>
+ <section id="reportView" hidden>
+ <article class="card"><div class="card-body">
+ <div class="toolbar"><div class="field"><label for="period">Período de reintegro</label><input id="period" type="month"></div><div class="field"><label for="cutoffMode">Corte del período</label><select id="cutoffMode"><option value="payNext">23 a 22 · pago mes siguiente</option><option value="closing">23 a 22 · cierre del mes</option><option value="calendar">Mes calendario</option></select></div><div class="field"><label for="reportEmployee">Funcionario</label><select id="reportEmployee"><option value="all">Todos</option></select></div><div class="field"><label for="reportStatus">Ver registros</label><select id="reportStatus"><option value="active">Pendientes y aprobados</option><option value="all">Todos los estados</option><option value="pendiente">Pendientes</option><option value="aprobado">Aprobados</option><option value="reintegrado">Reintegrados</option><option value="historico">Históricos</option><option value="anulado">Anulados</option></select></div><button class="btn soft" id="refreshReport">Actualizar</button></div>
+ <p class="period-note" id="periodLabel"></p>
+ <div class="metrics"><div class="metric"><span>Pasajes del período</span><strong id="metricCount">0</strong></div><div class="metric"><span>Pendientes de revisión</span><strong id="metricPending">0</strong></div><div class="metric emph"><span>Aprobado para reintegro</span><strong id="metricApproved">₡0</strong></div><div class="metric"><span>Ya reintegrado</span><strong id="metricPaid">₡0</strong></div></div>
+ <div class="action-row"><button id="approveAll" class="btn soft">Aprobar todos los pendientes</button><button id="downloadReport" class="btn primary">Descargar Excel de reintegro</button><button id="markPaid" class="btn ghost">Marcar aprobados como reintegrados</button><button id="importBtn" class="btn ghost">Importar histórico</button><button id="accountBtn" class="btn ghost">Accesos</button></div>
+ <p class="note" style="margin-top:10px">La descarga incluye únicamente pasajes aprobados y aún no reintegrados. No cambia el estado de ningún registro.</p>
+ </div></article>
+ <article class="card" style="margin-top:17px"><div class="card-head"><h2>Detalle del período</h2><span id="reportRowsLabel" class="note"></span></div><div class="table-wrap desktop-table"><table class="data-table"><thead><tr><th>Funcionario</th><th>Fecha / día</th><th>Ruta</th><th class="amount">Ida</th><th class="amount">Vuelta</th><th class="amount">Subtotal</th><th>Estado</th><th class="action-col">Acciones</th></tr></thead><tbody id="reportBody"></tbody></table></div><div class="list mobile-entries" id="reportMobile"></div><div class="footer-total" id="visibleTotal"></div></article>
+ </section>
+ </section>
+ <div class="foot">LillyTech · Fechas de traslado en horario de Costa Rica. Los datos se sincronizan en línea.</div>
+</main>
+<dialog id="accessDialog"><div class="dialog-head"><h2>Accesos autorizados</h2><button class="btn ghost sm" data-close="accessDialog">Cerrar</button></div><div class="dialog-body"><p>La persona debe tener una cuenta de correo verificada. Puedes habilitar su acceso después de que inicie sesión por primera vez.</p><form id="accessForm" class="form-grid"><div class="field full"><label for="staffEmail">Correo</label><input id="staffEmail" type="email" required></div><div class="field full"><label for="staffName">Nombre del funcionario</label><input id="staffName" list="staffNameList" maxlength="120" required><datalist id="staffNameList"></datalist></div><button class="btn primary block field full" type="submit">Habilitar acceso</button></form><p id="accessMessage" class="msg"></p><div id="accessList" class="list"></div></div></dialog>
+<dialog id="importDialog"><div class="dialog-head"><h2>Importar histórico</h2><button class="btn ghost sm" data-close="importDialog">Cerrar</button></div><div class="dialog-body"><p class="note">Selecciona el funcionario y el archivo Excel (.xlsx) o CSV de la hoja de respuestas. Se revisan fechas, montos y duplicados antes de guardar. Los históricos se conservan separados de los pagos pendientes.</p><div class="form-grid"><div class="field full"><label for="importEmployee">Funcionario</label><select id="importEmployee"></select></div><div class="field full"><label for="importFormat">Formato de las fechas del CSV</label><select id="importFormat"><option value="dmy">Día / mes / año</option><option value="mdy">Mes / día / año</option></select></div><div class="field full"><label for="importFile">Archivo de respaldo</label><input id="importFile" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div></div><p id="importInfo" class="msg"></p><div id="importRows" class="import-review" hidden></div><div class="action-row align-end"><button id="commitImport" class="btn primary" disabled>Guardar registros históricos</button></div></div></dialog>
+<div id="toast" role="status" class="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
+<script>
+'use strict';
+const CONFIG = {url:'https://lszjnrjgbhsfrdvhhfvg.supabase.co',key:'sb_publishable_TDfU5a0wYh5FG0_87_LdYw_YNpZLXqS',cutoff:'payNext'};
+const $=id=>document.getElementById(id), $$=s=>[...document.querySelectorAll(s)];
+const MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DAYS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const STATES={pendiente:'Pendiente',aprobado:'Aprobado',reintegrado:'Reintegrado',anulado:'Anulado',rechazado:'Rechazado',historico:'Histórico'};
+const money=n=>new Intl.NumberFormat('es-CR',{style:'currency',currency:'CRC',minimumFractionDigits:Number.isInteger(Number(n))?0:2,maximumFractionDigits:2}).format(Number(n)||0);
+const cents=n=>Math.round(Number(n)*100);
+const total=r=>(cents(r.ida)+cents(r.vuelta))/100;
+const sum=rows=>rows.reduce((a,r)=>a+cents(total(r)),0)/100;
+const norm=s=>String(s??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,user=null,profile=null,profiles=[],subjects=[],records=[],edit=null,busy=false,loading=false,hasLoaded=false,importPlan=null,activeTab='registerView',lastToast;
+const sandboxMode=false;
+function today(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Costa_Rica',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day}
+function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const t=new Date(s+'T00:00:00Z');return Number.isFinite(t.getTime())&&t.toISOString().slice(0,10)===s}
+function fmtDate(s){return validDate(s)?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—'}
+function day(s){return validDate(s)?DAYS[new Date(s+'T12:00:00Z').getUTCDay()]:''}
+function week(s){const d=new Date(s+'T00:00:00Z'),jan=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.floor(((d-jan)/86400000+jan.getUTCDay())/7)+1}
+function monthOffset(m,n){const d=new Date(Date.UTC(Number(m.slice(0,4)),Number(m.slice(5,7))-1+n,1));return d.toISOString().slice(0,7)}
+function monthLabel(m){return MONTHS[Number(m.slice(5,7))-1]+' '+m.slice(0,4)}
+function cutoffMode(){return $('cutoffMode')?.value||CONFIG.cutoff}
+function periodRange(m){if(!/^\d{4}-\d{2}$/.test(m))m=today().slice(0,7);const prev=monthOffset(m,-1);if(cutoffMode()==='calendar'){const next=monthOffset(m,1);const e=new Date(next+'-01T00:00:00Z');e.setUTCDate(e.getUTCDate()-1);return{start:m+'-01',end:e.toISOString().slice(0,10)}}if(cutoffMode()==='payNext'){return{start:monthOffset(m,-2)+'-23',end:prev+'-22'}}return{start:prev+'-23',end:m+'-22'}}
+function defaultPeriod(){const t=today(),m=t.slice(0,7);if(cutoffMode()==='calendar')return m;const closed=Number(t.slice(8,10))>22?monthOffset(m,1):m;return cutoffMode()==='payNext'?monthOffset(closed,1):closed}
+function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(lastToast);lastToast=setTimeout(()=>$('toast').hidden=true,3300)}
+function message(id,msg,error=true){const el=$(id);el.textContent=msg;el.className='msg '+(error?'error-text':'success-text')}
+function admin(){return profile?.role==='admin'}
+function staffName(r){return subjects.find(p=>p.id===r.funcionario_id)?.display_name||'Funcionario'}
+function currentSubject(){return admin()?$('employee').value:profile?.subject_id}
+function setBusy(v){busy=v;$('saveTrip').disabled=v||!hasLoaded;for(const id of ['approveAll','downloadReport','markPaid','refreshReport','refreshHistory','importBtn','accountBtn','commitImport'])if($(id))$(id).disabled=v||!hasLoaded||(id==='commitImport'&&!importPlan?.some(x=>x.type==='new'))}
+function showTab(id){if(!profile)return;if(id==='reportView'&&!admin())id='historyView';activeTab=id;for(const x of ['registerView','historyView','reportView'])$(x).hidden=x!==id;$$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='reportView')renderReport();if(id==='historyView')renderHistory()}
+function fail(err){const msg=err?.message||String(err||'No fue posible completar la operación');$('syncAlert').textContent=msg;$('syncAlert').hidden=false;toast(msg)}
+function clearFailure(){$('syncAlert').hidden=true}
+function checkResponse(r){if(r.error)throw r.error;return r.data}
+async function fetchPages(table,columns,order){const result=[];for(let page=0;;page++){let q=db.from(table).select(columns).order(order).range(page*500,page*500+499);const data=checkResponse(await q)||[];result.push(...data);if(data.length<500)break}return result}
+async function loadData(render=true){if(!user||loading)return false;loading=true;try{subjects=await fetchPages('pasajes_funcionarios','id,display_name,active','display_name');if(admin())profiles=await fetchPages('pasajes_perfiles','user_id,role,subject_id,active','user_id');records=await fetchPages('pasajes_registros','id,funcionario_id,fecha,ruta,ida,vuelta,nota,estado,legacy_approval,created_at,updated_at','id');records.sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.created_at.localeCompare(a.created_at));hasLoaded=true;clearFailure();updateEmployees();if(render)renderAll();return true}catch(err){fail(err);return false}finally{loading=false;setBusy(busy)}}
+function updateEmployees(){const opts=subjects.filter(x=>x.active).map(x=>'<option value="'+escape(x.id)+'">'+escape(x.display_name)+'</option>').join('');for(const id of ['employee','importEmployee','reportEmployee']){const old=$(id).value;$(id).innerHTML=(id==='reportEmployee'?'<option value="all">Todos</option>':'')+opts;if([...$(id).options].some(o=>o.value===old))$(id).value=old}$('routeList').innerHTML=[...new Set(records.map(r=>r.ruta))].sort((a,b)=>a.localeCompare(b,'es')).map(r=>'<option value="'+escape(r)+'"></option>').join('');if(!admin())$('employeeField').hidden=true}
+async function activate(session){user=session?.user;if(!user)throw Error('No hay sesión activa.');const p=checkResponse(await db.from('pasajes_perfiles').select('user_id,role,subject_id,active').eq('user_id',user.id).maybeSingle());if(!p?.active){profile=null;$('loginView').hidden=false;$('appView').hidden=true;message('loginMessage','Tu cuenta está verificada, pero todavía no tiene acceso a Pasajes. Solicita a la administradora que la habilite.');await db.auth.signOut({scope:'local'});user=null;return}profile=p;$('loginView').hidden=true;$('appView').hidden=false;$('logoutBtn').hidden=false;$('reportTab').hidden=!admin();$('employeeField').hidden=!admin();$('identity').textContent=admin()?'Administración':'Registro de pasajes';resetForm();$('historyMonth').value=today().slice(0,7);$('period').value=defaultPeriod();await loadData();showTab(admin()?'reportView':'registerView')}
+async function login(e){e.preventDefault();if(!db||busy)return;setBusy(true);$('loginBtn').disabled=true;message('loginMessage','Conectando…',false);try{const data=checkResponse(await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}));$('password').value='';await activate(data.session)}catch(err){message('loginMessage',err.message||'No fue posible ingresar.')}finally{setBusy(false);$('loginBtn').disabled=false}}
+async function signup(){if(!db||busy)return;const email=$('email').value.trim(),password=$('password').value;if(!$('email').checkValidity()||!email||password.length<8){message('loginMessage','Escribe tu correo y elige una contraseña de al menos 8 caracteres.');return}setBusy(true);$('signupBtn').disabled=true;try{const data=checkResponse(await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}));$('password').value='';if(data.session)await activate(data.session);else message('loginMessage','Confirma tu cuenta desde el correo. Luego vuelve a esta página, solicita a la administradora que habilite tu acceso e inicia sesión.',false)}catch(err){message('loginMessage',err.message||'No se pudo crear la cuenta.')}finally{setBusy(false);$('signupBtn').disabled=false}}
+async function sendOtp(){if(!db||busy)return;const email=$('email').value.trim();if(!email||!$('email').checkValidity()){message('loginMessage','Escribe un correo válido.');return}setBusy(true);$('otpBtn').disabled=true;try{checkResponse(await db.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}}));$('otpPanel').hidden=false;message('loginMessage','Revisa tu correo y sigue las indicaciones para verificar tu acceso.',false)}catch(err){message('loginMessage',err.message||'No fue posible enviar el código.')}finally{setBusy(false);$('otpBtn').disabled=false}}
+async function verifyOtp(){if(!db||busy)return;setBusy(true);try{const data=checkResponse(await db.auth.verifyOtp({email:$('email').value.trim(),token:$('otpCode').value.trim(),type:'email'}));await activate(data.session)}catch(err){message('loginMessage',err.message||'Código incorrecto.')}finally{setBusy(false)}}
+async function logout(){if(busy)return;setBusy(true);try{checkResponse(await db.auth.signOut({scope:'local'}));user=profile=null;subjects=[];records=[];profiles=[];hasLoaded=false;edit=null;$('appView').hidden=true;$('loginView').hidden=false;$('logoutBtn').hidden=true;$('identity').textContent='';$('password').value='';$('otpCode').value='';$('otpPanel').hidden=true;message('loginMessage','Sesión cerrada.',false)}catch(err){fail(err)}finally{setBusy(false)}}
+function resetForm(){edit=null;$('formTitle').textContent='Registrar traslado';$('saveTrip').textContent='Guardar pasaje';$('cancelEdit').hidden=true;$('tripDate').value=today();$('tripDate').max=today();$('route').value='';$('out').value='';$('back').value='';$('notes').value='';$('sameFare').checked=false;$('back').readOnly=false;$('formMessage').textContent='';formPreview()}
+function formPreview(){if($('sameFare').checked)$('back').value=$('out').value;$('back').readOnly=$('sameFare').checked;$('dayHint').textContent=day($('tripDate').value)?day($('tripDate').value)+' · '+fmtDate($('tripDate').value):'';$('formTotal').textContent=money((cents($('out').value||0)+cents($('back').value||0))/100)}
+function renderBadge(r){return '<span class="badge '+escape(r.estado)+'">'+escape(STATES[r.estado]||r.estado)+'</span>'}
+function availableActions(r){if(r.estado==='pendiente')return '<button class="btn ghost sm" data-edit="'+escape(r.id)+'">Editar</button>'+(admin()?'<button class="btn soft sm" data-status="aprobado" data-id="'+escape(r.id)+'">Aprobar</button>':'')+'<button class="btn danger sm" data-status="anulado" data-id="'+escape(r.id)+'">Anular</button>';if(admin()&&r.estado==='aprobado')return '<button class="btn ghost sm" data-status="pendiente" data-id="'+escape(r.id)+'">Volver a pendiente</button>';if(admin()&&r.estado==='historico')return '<button class="btn ghost sm" data-status="pendiente" data-id="'+escape(r.id)+'">Pasar a pendiente</button>';return ''}
+function entryCard(r,showName=false,actions=true){return '<article class="entry"><div><strong>'+escape(r.ruta)+'</strong><p>'+fmtDate(r.fecha)+' · '+day(r.fecha)+(showName?' · '+escape(staffName(r)):'')+'</p><p>Ida '+money(r.ida)+' · vuelta '+money(r.vuelta)+'</p>'+renderBadge(r)+(r.legacy_approval?'<div class="row-note">Marca antigua: '+escape(r.legacy_approval)+'</div>':'')+(r.nota?'<div class="row-note">'+escape(r.nota)+'</div>':'')+(actions?'<div class="action-row">'+availableActions(r)+'</div>':'')+'</div><div class="entry-right"><strong>'+money(total(r))+'</strong></div></article>'}
+function mine(){return admin()?records.filter(r=>r.funcionario_id===currentSubject()):records}
+function renderAll(){const rec=mine().slice(0,6);$('recentList').innerHTML=rec.length?rec.map(r=>entryCard(r,false)).join(''):'<div class="empty">Todavía no hay traslados registrados.</div>';renderHistory();if(admin())renderReport()}
+function renderHistory(){const m=$('historyMonth').value,st=$('historyState').value,rows=mine().filter(r=>(!m||r.fecha.startsWith(m))&&(st==='all'||r.estado===st));$('historyTotal').innerHTML='<span>'+rows.length+' registro(s)</span><strong>'+money(sum(rows.filter(r=>r.estado!=='anulado')))+'</strong>';$('historyList').innerHTML=rows.length?rows.map(r=>entryCard(r,admin())).join(''):'<div class="empty">No hay registros para este filtro.</div>'}
+function reportBase(){const p=periodRange($('period').value||defaultPeriod()),sub=$('reportEmployee').value;return records.filter(r=>r.fecha>=p.start&&r.fecha<=p.end&&(sub==='all'||r.funcionario_id===sub)).sort((a,b)=>a.fecha.localeCompare(b.fecha)||staffName(a).localeCompare(staffName(b)))}
+function renderReport(){if(!admin())return;const p=periodRange($('period').value||defaultPeriod()),all=reportBase(),pending=all.filter(r=>r.estado==='pendiente'),approved=all.filter(r=>r.estado==='aprobado'),paid=all.filter(r=>r.estado==='reintegrado'),filter=$('reportStatus').value,rows=all.filter(r=>filter==='all'||(filter==='active'?['pendiente','aprobado'].includes(r.estado):r.estado===filter));
+ $('periodLabel').textContent='Traslados del '+fmtDate(p.start)+' al '+fmtDate(p.end)+' · '+monthLabel($('period').value||defaultPeriod());$('metricCount').textContent=all.filter(r=>r.estado!=='anulado').length;$('metricPending').textContent=pending.length;$('metricApproved').textContent=money(sum(approved));$('metricPaid').textContent=money(sum(paid));$('reportRowsLabel').textContent=rows.length+' registro(s) visibles';$('visibleTotal').textContent='Total de registros visibles: '+money(sum(rows.filter(r=>r.estado!=='anulado')));
+ $('reportBody').innerHTML=rows.length?rows.map(r=>'<tr><td>'+escape(staffName(r))+'</td><td>'+fmtDate(r.fecha)+'<div class="row-note">'+day(r.fecha)+'</div></td><td>'+escape(r.ruta)+(r.nota?'<div class="row-note">'+escape(r.nota)+'</div>':'')+'</td><td class="amount">'+money(r.ida)+'</td><td class="amount">'+money(r.vuelta)+'</td><td class="amount"><strong>'+money(total(r))+'</strong></td><td>'+renderBadge(r)+(r.legacy_approval?'<div class="row-note">Origen: '+escape(r.legacy_approval)+'</div>':'')+'</td><td class="actions">'+availableActions(r)+'</td></tr>').join(''):'<tr><td colspan="8" class="empty">No hay registros para este período y filtro.</td></tr>';
+ $('reportMobile').innerHTML=rows.length?rows.map(r=>entryCard(r,true)).join(''):'<div class="empty">No hay registros para este período y filtro.</div>';
+ $('approveAll').disabled=busy||!pending.length;$('downloadReport').disabled=busy||!approved.length;$('markPaid').disabled=busy||!approved.length}
+function startEdit(r){if(r.estado!=='pendiente')return;edit={id:r.id,updated_at:r.updated_at};if(admin())$('employee').value=r.funcionario_id;$('tripDate').value=r.fecha;$('route').value=r.ruta;$('out').value=r.ida;$('back').value=r.vuelta;$('notes').value=r.nota||'';$('sameFare').checked=false;$('formTitle').textContent='Editar pasaje';$('saveTrip').textContent='Guardar cambios';$('cancelEdit').hidden=false;formPreview();showTab('registerView');window.scrollTo({top:0,behavior:'smooth'})}
+function lastFare(){const prior=mine().find(r=>r.estado!=='anulado');if(!prior){toast('No hay un pasaje anterior.');return}$('route').value=prior.ruta;$('out').value=prior.ida;$('back').value=prior.vuelta;$('sameFare').checked=false;formPreview()}
+function recordKey(r){return [r.funcionario_id,r.fecha,norm(r.ruta),cents(r.ida),cents(r.vuelta)].join('|')}
+async function saveTrip(e){e.preventDefault();if(busy||!profile||!hasLoaded)return;const r={funcionario_id:currentSubject(),fecha:$('tripDate').value,ruta:$('route').value.trim(),ida:Number($('out').value),vuelta:Number($('back').value),nota:$('notes').value.trim(),estado:'pendiente'};if(!r.funcionario_id||!validDate(r.fecha)||r.fecha>today()||!r.ruta||!Number.isFinite(r.ida)||!Number.isFinite(r.vuelta)||r.ida<0||r.vuelta<0||total(r)<=0){message('formMessage','Revisa la fecha, ruta y montos. Debe existir al menos un monto mayor a cero.');return}setBusy(true);message('formMessage','Guardando…',false);try{let result;if(edit){result=await db.from('pasajes_registros').update(r).eq('id',edit.id).eq('estado','pendiente').eq('updated_at',edit.updated_at).select('id').maybeSingle();if(!checkResponse(result))throw Error('El registro cambió en otro dispositivo. Recarga y revisa.')}else{result=await db.from('pasajes_registros').insert({...r,created_by:user.id}).select('id').single();checkResponse(result)}const previous={route:r.ruta,out:r.ida,back:r.vuelta};resetForm();$('route').value=previous.route;$('out').value=previous.out;$('back').value=previous.back;formPreview();message('formMessage','Pasaje guardado correctamente.',false);toast('Pasaje guardado en la nube');await loadData()}catch(err){message('formMessage',err.code==='23505'?'Ya existe un pasaje con la misma fecha, ruta y montos. Revísalo antes de registrarlo otra vez.':err.message||'No se confirmó el guardado. Actualiza antes de reintentar.')}finally{setBusy(false);renderAll()}}
+async function changeStatus(r,to){if(busy||!r)return;const verb={aprobado:'Aprobar',pendiente:'Pasar a pendiente',anulado:'Anular'}[to]||to;if(!confirm(verb+' el traslado del '+fmtDate(r.fecha)+' por '+money(total(r))+'?'))return;setBusy(true);try{const result=checkResponse(await db.from('pasajes_registros').update({estado:to}).eq('id',r.id).eq('estado',r.estado).eq('updated_at',r.updated_at).select('id').maybeSingle());if(!result)throw Error('El registro cambió. Actualiza y vuelve a revisar.');toast('Estado actualizado');await loadData()}catch(err){fail(err)}finally{setBusy(false);renderAll()}}
+async function bulkStatus(from,to){if(!admin()||busy)return;const rows=reportBase().filter(r=>r.estado===from);if(!rows.length)return;if(!confirm((to==='aprobado'?'¿Aprobar ':'¿Marcar como reintegrados ')+rows.length+' pasajes por '+money(sum(rows))+' de este período?'))return;setBusy(true);try{const result=checkResponse(await db.rpc('pasajes_cambiar_estado_lote',{p_ids:rows.map(r=>r.id),p_versions:rows.map(r=>r.updated_at),p_from:from,p_to:to}));if(Number(result)!==rows.length)throw Error('El lote cambió. Actualiza y revisa.');toast(rows.length+' pasajes actualizados');await loadData()}catch(err){fail(err)}finally{setBusy(false);renderAll()}}
+async function openAccess(){if(!admin())return;$('accessMessage').textContent='';$('staffNameList').innerHTML=subjects.map(p=>'<option value="'+escape(p.display_name)+'"></option>').join('');if(subjects.length===1&&!$('staffName').value)$('staffName').value=subjects[0].display_name;$('accessList').innerHTML=subjects.map(p=>{const linked=profiles.some(x=>x.subject_id===p.id&&x.active);return '<div class="entry"><strong>'+escape(p.display_name)+'</strong><span class="badge '+(linked?'aprobado':'pendiente')+'">'+(linked?'Cuenta vinculada':'Sin cuenta vinculada')+'</span></div>'}).join('');$('accessDialog').showModal()}
+async function grantAccess(e){e.preventDefault();if(!admin()||busy)return;setBusy(true);try{const result=checkResponse(await db.rpc('pasajes_habilitar_funcionario',{p_email:$('staffEmail').value.trim(),p_name:$('staffName').value.trim()}));message('accessMessage','Acceso habilitado.',false);$('accessForm').reset();await loadData();$('accessList').innerHTML=subjects.map(p=>'<div class="entry"><strong>'+escape(p.display_name)+'</strong><span class="badge aprobado">Activo</span></div>').join('')}catch(err){message('accessMessage',err.message||'No se pudo habilitar.')}finally{setBusy(false)}}
+function parseCsv(raw){raw=raw.replace(/^\uFEFF/,'');const first=raw.split(/\r?\n/)[0];const sep=first.includes(';')&&!first.includes(',')?';':',';let rows=[],row=[],cell='',quoted=false;for(let i=0;i<raw.length;i++){const c=raw[i];if(c==='"'){if(quoted&&raw[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(!quoted&&c===sep){row.push(cell);cell=''}else if(!quoted&&(c==='\n'||c==='\r')){if(c==='\r'&&raw[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=''}else cell+=c}if(quoted)throw Error('El CSV tiene comillas incompletas.');row.push(cell);if(row.some(x=>x.trim()))rows.push(row);return rows}
+function parseDate(v,format){const text=String(v||'').trim();if(validDate(text.slice(0,10)))return text.slice(0,10);const m=text.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})(?:\s|$)/);if(!m)return '';let y=m[3].length===2?'20'+m[3]:m[3],a=m[1].padStart(2,'0'),b=m[2].padStart(2,'0');const result=y+'-'+(format==='mdy'?a:b)+'-'+(format==='mdy'?b:a);return validDate(result)?result:''}
+function csvAmount(v){const t=String(v??'').trim().replace(/[₡\s]/g,'');if(!t)return 0;if(!/^\d+(?:[.,]\d{1,2})?$/.test(t))return NaN;return Number(t.replace(',','.'))}
+const compact=s=>norm(s).replace(/[^a-z0-9]/g,'');
+async function readXlsxRows(file){
+ if(file.size>20*1024*1024)throw Error('El archivo supera 20 MB.');
+ const bytes=new Uint8Array(await file.arrayBuffer()),dv=new DataView(bytes.buffer);
+ let eocd=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw Error('No es un archivo XLSX válido.');
+ const entries=new Map();let off=dv.getUint32(eocd+16,true);const dec=new TextDecoder();
+ for(let i=0;i<dv.getUint16(eocd+10,true);i++){if(off+46>bytes.length||dv.getUint32(off,true)!==0x02014b50)throw Error('Archivo XLSX dañado.');let nl=dv.getUint16(off+28,true),el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true);const name=dec.decode(bytes.subarray(off+46,off+46+nl));entries.set(name,{method:dv.getUint16(off+10,true),size:dv.getUint32(off+20,true),plain:dv.getUint32(off+24,true),local:dv.getUint32(off+42,true)});off+=46+nl+el+cl}
+ async function xmlFile(name){const e=entries.get(name);if(!e)throw Error('No se encontró '+name+' dentro del Excel.');if(e.plain>25*1024*1024||e.local+30>bytes.length||dv.getUint32(e.local,true)!==0x04034b50)throw Error('Archivo XLSX no compatible.');const start=e.local+30+dv.getUint16(e.local+26,true)+dv.getUint16(e.local+28,true),data=bytes.subarray(start,start+e.size);let out;if(e.method===0)out=data;else if(e.method===8){if(!globalThis.DecompressionStream)throw Error('Tu navegador no puede leer XLSX. Usa CSV.');out=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else throw Error('Compresión no compatible.');if(out.length!==e.plain)throw Error('Archivo XLSX incompleto.');const doc=new DOMParser().parseFromString(dec.decode(out),'application/xml');if(doc.querySelector('parsererror'))throw Error('XML inválido dentro del Excel.');return doc}
+ const wb=await xmlFile('xl/workbook.xml'),sheets=[...wb.getElementsByTagNameNS('*','sheet')],sheet=sheets.find(s=>norm(s.getAttribute('name'))==='form responses 1')||sheets.find(s=>norm(s.getAttribute('name')).includes('respuesta'))||sheets[0];if(!sheet)throw Error('No se encontró una hoja de respuestas.');
+ const rel=sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sheet.getAttribute('r:id'),rels=await xmlFile('xl/_rels/workbook.xml.rels'),target=[...rels.getElementsByTagNameNS('*','Relationship')].find(r=>r.getAttribute('Id')===rel)?.getAttribute('Target');if(!target)throw Error('No se encontró la hoja de respuestas.');
+ const path=target.startsWith('/')?target.slice(1):new URL(target,'https://excel.invalid/xl/').pathname.slice(1);
+ const shared=entries.has('xl/sharedStrings.xml')?[...(await xmlFile('xl/sharedStrings.xml')).getElementsByTagNameNS('*','si')].map(si=>[...si.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')):[];
+ const sheetDoc=await xmlFile(path),rows=[];for(const row of sheetDoc.getElementsByTagNameNS('*','row')){const cells=[];for(const c of row.getElementsByTagNameNS('*','c')){let col=0;for(const ch of (c.getAttribute('r')||'').match(/^[A-Z]+/)?.[0]||'A')col=col*26+ch.charCodeAt(0)-64;const type=c.getAttribute('t'),v=c.getElementsByTagNameNS('*','v')[0]?.textContent||'';let val=type==='s'?(shared[Number(v)]??''):type==='inlineStr'?[...c.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join(''):v;cells[col-1]=val}if(cells.some(v=>String(v??'').trim()))rows.push(cells)}
+ const dc=rows[0]?.findIndex(v=>['fechadeltraslado','fecha'].includes(compact(v)))??-1;
+ const is1904=['1','true'].includes(wb.getElementsByTagNameNS('*','workbookPr')[0]?.getAttribute('date1904'));
+ if(dc>=0)for(const row of rows.slice(1)){const v=String(row[dc]??'');if(/^\d{4,6}(?:\.\d+)?$/.test(v)){const n=Math.floor(Number(v)),epoch=is1904?Date.UTC(1904,0,1):Date.UTC(1899,11,30);row[dc]=new Date(epoch+n*86400000).toISOString().slice(0,10)}}
+ return rows;
+}
+function buildImport(raw,sub,format){const rows=Array.isArray(raw)?raw:parseCsv(raw),head=(rows.shift()||[]).map(compact);function col(names){return head.findIndex(h=>names.includes(h))}const cols={date:col(['fechadeltraslado','fecha']),out:col(['montoida','ida']),back:col(['montovuelta','vuelta']),route:col(['conceptoruta','conceptorutatraslado','ruta','concepto']),state:col(['aprobado','estado'])};if([cols.date,cols.out,cols.back,cols.route].some(i=>i<0))throw Error('Faltan columnas: fecha del traslado, monto ida, monto vuelta y concepto/ruta.');const known=new Set(records.filter(r=>r.estado!=='anulado').map(recordKey)),plan=[];rows.forEach((r,i)=>{const fecha=parseDate(r[cols.date],format),ida=csvAmount(r[cols.out]),vuelta=csvAmount(r[cols.back]),ruta=(r[cols.route]||'').trim(),legacy_approval=cols.state>=0?(r[cols.state]||'Sin marca').trim():'Sin marca';const obj={funcionario_id:sub,fecha,ruta,ida,vuelta,nota:'Importado del control anterior',estado:'historico',legacy_approval,created_by:user.id};const key=recordKey(obj);let type='new';if(!fecha||fecha>today()||!ruta||!Number.isFinite(ida)||!Number.isFinite(vuelta)||ida<0||vuelta<0||total(obj)<=0)type='invalid';else if(known.has(key))type='duplicate';else known.add(key);plan.push({obj,type,row:i+2})});return plan}
+async function prepareImport(){if(!admin())return;const f=$('importFile').files[0],sub=$('importEmployee').value;try{importPlan=null;$('commitImport').disabled=true;if(!f||!sub)return;importPlan=buildImport(f.name.toLowerCase().endsWith('.xlsx')?await readXlsxRows(f):await f.text(),sub,$('importFormat').value);const counts={new:0,invalid:0,duplicate:0};importPlan.forEach(x=>counts[x.type]++);$('importInfo').textContent=counts.new+' nuevos · '+counts.duplicate+' posibles duplicados (no se importan) · '+counts.invalid+' inválidos (no se importan).';$('importRows').hidden=false;$('importRows').innerHTML=importPlan.map(x=>'<div class="entry"><div><strong>Fila '+x.row+' · '+escape(x.obj.ruta||'Sin ruta')+'</strong><p>'+fmtDate(x.obj.fecha)+' · '+(Number.isFinite(x.obj.ida)&&Number.isFinite(x.obj.vuelta)?money(total(x.obj)):'Monto inválido')+'</p></div><span class="badge '+(x.type==='new'?'aprobado':'pendiente')+'">'+({new:'Nuevo',invalid:'Inválido',duplicate:'Coincidencia'}[x.type])+'</span></div>').join('');$('commitImport').disabled=!counts.new}catch(err){message('importInfo',err.message)}}
+async function commitImport(){if(!admin()||busy||!importPlan)return;const rows=importPlan.filter(x=>x.type==='new').map(x=>x.obj);if(!rows.length||!confirm('¿Guardar '+rows.length+' registros como histórico, sin marcarlos para pagar?'))return;setBusy(true);try{checkResponse(await db.from('pasajes_registros').insert(rows));$('importDialog').close();toast('Histórico importado');await loadData()}catch(err){message('importInfo',err.code==='23505'?'Algún registro cambió o ya existe. Actualiza y vuelve a revisar.':err.message)}finally{setBusy(false);renderAll()}}
+
+function xesc(v){return String(v??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))}
+const encoder=new TextEncoder();
+function xlsxParts(rows,period,range){
+ const ordered=[...rows].sort((a,b)=>a.fecha.localeCompare(b.fecha)||staffName(a).localeCompare(staffName(b)));
+ const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const txt=(ref,val,style=4)=>'<c r="'+ref+'" s="'+style+'" t="inlineStr"><is><t xml:space="preserve">'+xesc(val)+'</t></is></c>';
+ const num=(ref,val,style=4)=>'<c r="'+ref+'" s="'+style+'"><v>'+Number(val)+'</v></c>';
+ const formula=(ref,f,val,style=6)=>'<c r="'+ref+'" s="'+style+'"><f>'+xesc(f)+'</f><v>'+Number(val)+'</v></c>';
+ const excDate=iso=>(Date.parse(iso+'T00:00:00Z')-Date.UTC(1899,11,30))/86400000;
+ let sheetRows='<row r="1" ht="25" customHeight="1">'+txt('A1','REPORTE MENSUAL DE TRANSPORTE',1)+'</row><row r="2" ht="19" customHeight="1">'+txt('A2','Período de reintegro: '+monthLabel(period)+' · '+fmtDate(range.start)+' al '+fmtDate(range.end),2)+'</row>';
+ const headers=['Nombre del funcionario','Día','Fecha del traslado','Monto (ida) ₡','Monto (vuelta) ₡','Concepto (Ruta traslado)','Semana','Subtotal ₡'];
+ sheetRows+='<row r="3" ht="26" customHeight="1">'+headers.map((h,i)=>txt(String.fromCharCode(65+i)+'3',h,3)).join('')+'</row>';
+ ordered.forEach((r,i)=>{const n=i+4;sheetRows+='<row r="'+n+'" ht="17" customHeight="1">'+txt('A'+n,staffName(r))+txt('B'+n,day(r.fecha),9)+num('C'+n,excDate(r.fecha),5)+num('D'+n,r.ida,6)+num('E'+n,r.vuelta,6)+txt('F'+n,r.ruta)+num('G'+n,week(r.fecha),9)+formula('H'+n,'D'+n+'+E'+n,total(r),6)+'</row>'});
+ const last=ordered.length+4,overall=sum(ordered);
+ sheetRows+='<row r="'+last+'" ht="22" customHeight="1">'+txt('A'+last,'TOTAL A REINTEGRAR · '+ordered.length+' traslado(s)',7)+txt('G'+last,'Total',7)+(ordered.length?formula('H'+last,'SUM(H4:H'+(last-1)+')',overall,8):num('H'+last,0,8))+'</row>';
+ const sheet=xml+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:H'+last+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+[30,15,18,17,17,36,11,18].map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+sheetRows+'</sheetData><mergeCells count="3"><mergeCell ref="A1:H1"/><mergeCell ref="A2:H2"/><mergeCell ref="A'+last+':F'+last+'"/></mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.45" bottom="0.45" header="0.2" footer="0.2"/><pageSetup paperSize="1" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+ const font=(sz,bold,color)=>'<font><sz val="'+sz+'"/><name val="Arial"/>'+(bold?'<b/>':'')+'<color rgb="'+color+'"/></font>';
+ const fill=c=>'<fill><patternFill patternType="solid"><fgColor rgb="'+c+'"/><bgColor indexed="64"/></patternFill></fill>';
+ const border='<border><left style="thin"><color rgb="FFD5E3DF"/></left><right style="thin"><color rgb="FFD5E3DF"/></right><top style="thin"><color rgb="FFD5E3DF"/></top><bottom style="thin"><color rgb="FFD5E3DF"/></bottom><diagonal/></border>';
+ const xf=(fontId,fillId,borderId,numFmtId,align,wrap=false)=>'<xf numFmtId="'+numFmtId+'" fontId="'+fontId+'" fillId="'+fillId+'" borderId="'+borderId+'" xfId="0" applyAlignment="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center" horizontal="'+align+'"'+(wrap?' wrapText="1"':'')+'/></xf>';
+ const styles=xml+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="&quot;₡&quot;#,##0.00"/></numFmts><fonts count="4">'+font(10,false,'FF18312F')+font(14,true,'FF063F42')+font(10,true,'FFFFFFFF')+font(10,true,'FF063F42')+'</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+fill('FF063F42')+fill('FFD6EACB')+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'+border+'</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10">'+xf(0,0,0,0,'left')+xf(1,0,0,0,'left')+xf(0,0,0,0,'left')+xf(2,2,1,0,'center',true)+xf(0,0,1,0,'left')+xf(0,0,1,164,'center')+xf(0,0,1,165,'right')+xf(3,3,1,0,'center')+xf(3,3,1,165,'right')+xf(0,0,1,0,'center')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ const workbook=xml+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="Reporte Mensual" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">\'Reporte Mensual\'!$A$1:$H$'+last+'</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">\'Reporte Mensual\'!$1:$3</definedName></definedNames><calcPr calcMode="auto" fullCalcOnLoad="1"/></workbook>';
+ const types=xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>';
+ const rootRels=xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+ const bookRels=xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+ return {'[Content_Types].xml':types,'_rels/.rels':rootRels,'xl/workbook.xml':workbook,'xl/_rels/workbook.xml.rels':bookRels,'xl/styles.xml':styles,'xl/worksheets/sheet1.xml':sheet};
+}
+function zipStore(files){const all=[],central=[];let offset=0,centerSize=0;const crcTable=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);return c>>>0});const crc=b=>{let c=0xffffffff;for(const x of b)c=(c>>>8)^crcTable[(c^x)&255];return(c^0xffffffff)>>>0};const bytes=(n)=>new Uint8Array(n);const u16=(b,o,v)=>new DataView(b.buffer).setUint16(o,v,true);const u32=(b,o,v)=>new DataView(b.buffer).setUint32(o,v,true);
+ for(const [name,content] of Object.entries(files)){const n=encoder.encode(name),d=encoder.encode(content),c=crc(d),l=bytes(30);u32(l,0,0x04034b50);u16(l,4,20);u16(l,6,0x800);u16(l,10,0);u16(l,12,0x5c96);u32(l,14,c);u32(l,18,d.length);u32(l,22,d.length);u16(l,26,n.length);all.push(l,n,d);
+ const h=bytes(46);u32(h,0,0x02014b50);u16(h,4,20);u16(h,6,20);u16(h,8,0x800);u16(h,12,0);u16(h,14,0x5c96);u32(h,16,c);u32(h,20,d.length);u32(h,24,d.length);u16(h,28,n.length);u32(h,42,offset);central.push(h,n);centerSize+=h.length+n.length;offset+=l.length+n.length+d.length}
+ const end=bytes(22),count=Object.keys(files).length;u32(end,0,0x06054b50);u16(end,8,count);u16(end,10,count);u32(end,12,centerSize);u32(end,16,offset);const chunks=[...all,...central,end],out=new Uint8Array(chunks.reduce((n,b)=>n+b.length,0));let pos=0;for(const b of chunks){out.set(b,pos);pos+=b.length}return out}
+function downloadXlsx(rows,period){const range=periodRange(period),blob=new Blob([zipStore(xlsxParts(rows,period,range))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Reporte_Pasajes_'+period+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+async function exportReport(){if(!admin()||busy)return;const before=reportBase().filter(r=>r.estado==='aprobado'),period=$('period').value||defaultPeriod();if(!before.length)return;setBusy(true);try{if(!await loadData(false))throw Error('No se pudo comprobar el estado de los pasajes en la nube.');const rows=reportBase().filter(r=>r.estado==='aprobado');const sig=a=>a.map(r=>r.id+':'+r.updated_at).sort().join('|');if(sig(before)!==sig(rows)){renderReport();toast('Los registros cambiaron. Revísalos antes de exportar.');return}downloadXlsx(rows,period);toast('Excel generado: '+rows.length+' pasajes · '+money(sum(rows)))}catch(err){fail(err)}finally{setBusy(false);renderReport()}}
+async function boot(){if(!window.supabase?.createClient||CONFIG.url.includes('__')){message('loginMessage','No se pudo cargar la conexión. Actualiza la página.');return}db=window.supabase.createClient(CONFIG.url,CONFIG.key,{auth:{storageKey:'lillytech-pasajes-auth-v2',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});$('tripDate').value=today();$('period').value=defaultPeriod();$('historyMonth').value=today().slice(0,7);try{const sess=checkResponse(await db.auth.getSession());if(sess.session)await activate(sess.session)}catch(err){message('loginMessage',err.message||'Inicia sesión para continuar.')}setInterval(()=>{if(user&&profile&&!busy&&!document.hidden)loadData()},30000);window.addEventListener('focus',()=>{if(user&&profile&&!busy)loadData()})}
+$('loginForm').addEventListener('submit',login);$('logoutBtn').addEventListener('click',logout);$('otpBtn').addEventListener('click',sendOtp);$('signupBtn').addEventListener('click',signup);$('verifyOtp').addEventListener('click',verifyOtp);
+$('tripForm').addEventListener('submit',saveTrip);['tripDate','out','back','sameFare'].forEach(id=>$(id).addEventListener('input',formPreview));$('employee').addEventListener('change',renderAll);$('cancelEdit').addEventListener('click',()=>{resetForm();showTab(admin()?'reportView':'historyView')});$('lastFare').addEventListener('click',lastFare);
+['historyMonth','historyState'].forEach(id=>$(id).addEventListener('change',renderHistory));['period','cutoffMode','reportEmployee','reportStatus'].forEach(id=>$(id).addEventListener('change',renderReport));$('refreshReport').addEventListener('click',()=>loadData());$('refreshHistory').addEventListener('click',()=>loadData());$('approveAll').addEventListener('click',()=>bulkStatus('pendiente','aprobado'));$('markPaid').addEventListener('click',()=>bulkStatus('aprobado','reintegrado'));$('downloadReport').addEventListener('click',exportReport);$('accountBtn').addEventListener('click',openAccess);$('accessForm').addEventListener('submit',grantAccess);$('importBtn').addEventListener('click',()=>{importPlan=null;$('importInfo').textContent='';$('importFile').value='';$('importRows').hidden=true;$('commitImport').disabled=true;$('importDialog').showModal()});['importFile','importEmployee','importFormat'].forEach(id=>$(id).addEventListener('change',prepareImport));$('commitImport').addEventListener('click',commitImport);
+document.addEventListener('click',e=>{const tab=e.target.closest('[data-tab]');if(tab)showTab(tab.dataset.tab);const close=e.target.closest('[data-close]');if(close)$(close.dataset.close).close();const editBtn=e.target.closest('[data-edit]');if(editBtn){const r=records.find(x=>x.id===editBtn.dataset.edit);if(r)startEdit(r)}const status=e.target.closest('[data-status]');if(status){const r=records.find(x=>x.id===status.dataset.id);if(r)changeStatus(r,status.dataset.status)}});
+boot();
+
+</script>
 </body>
 </html>
